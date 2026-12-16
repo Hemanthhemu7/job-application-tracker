@@ -1,0 +1,318 @@
+
+/* =========================================
+   JOB APPLICATION TRACKER
+   COMPLETE PROFESSIONAL DESIGN
+========================================= */
+
+/* General */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #222;
+    line-height: 1.6;
+}
+
+/* Header */
+header {
+    background: #172554;
+    color: white;
+    padding: 22px 5%;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+header h1 {
+    font-size: 26px;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+.profile {
+    background: #2563eb;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+/* Main Container */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+/* Welcome */
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    color: #172554;
+    margin-bottom: 5px;
+}
+
+/* Dashboard Statistics */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    border-left: 4px solid #2563eb;
+}
+
+.stat-card h3 {
+    font-size: 15px;
+    color: #555;
+}
+
+.stat-card p {
+    font-size: 30px;
+    font-weight: bold;
+    color: #172554;
+    margin-top: 8px;
+}
+
+/* Form and Application Sections */
+.form-section,
+.applications-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.form-section h2,
+.applications-section h2 {
+    margin-bottom: 20px;
+    color: #172554;
+}
+
+/* Form */
+#jobForm {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    background: white;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+/* Add Button */
+button {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.add-button {
+    background: #2563eb;
+    color: white;
+    grid-column: 1 / -1;
+}
+
+.add-button:hover {
+    background: #1d4ed8;
+}
+
+/* Search and Filter */
+.search-filter {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.search-filter input,
+.search-filter select {
+    flex: 1;
+    min-width: 180px;
+}
+
+/* Table */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th,
+td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #eff6ff;
+    color: #172554;
+}
+
+td {
+    font-size: 14px;
+}
+
+/* Edit and Delete Buttons */
+td button {
+    margin: 3px;
+    color: white;
+}
+
+td button:first-child {
+    background: #2563eb;
+}
+
+td button:first-child:hover {
+    background: #1d4ed8;
+}
+
+td button:last-child {
+    background: #dc2626;
+}
+
+td button:last-child:hover {
+    background: #b91c1c;
+}
+
+/* Empty Message */
+.empty-message {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+}
+
+/* =========================================
+   PROFESSIONAL STATUS BADGES
+========================================= */
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Applied - Blue */
+.status-badge.applied {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* Interview - Yellow */
+.status-badge.interview {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Selected - Green */
+.status-badge.selected {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Rejected - Red */
+.status-badge.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #172554;
+    color: white;
+    margin-top: 40px;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #jobForm {
+        grid-template-columns: 1fr;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-section,
+    .applications-section {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        width: 94%;
+    }
+}
