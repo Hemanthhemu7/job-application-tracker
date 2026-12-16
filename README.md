@@ -1,8 +1,8 @@
-** Job Application Tracker
+Job Application Tracker
 
 A responsive web application that helps users manage and track their job applications in one place.
 
-* Features
+Features
 
 - Add new job applications
 - Edit and delete applications
@@ -18,14 +18,14 @@ A responsive web application that helps users manage and track their job applica
 - Responsive mobile-friendly design
 - Basic input validation
 
-* Technologies Used
+Technologies Used
 
 - HTML5
 - CSS3
 - JavaScript
 - Browser Local Storage
 
-* Project Structure
+Project Structure
 
 job-application-tracker/
 │
@@ -34,13 +34,13 @@ job-application-tracker/
 ├── script.js
 └── README.md
 
-* How to Run
+How to Run
 
 1. Download or clone this repository.
 2. Open "index.html" in a web browser.
 3. Start adding and managing job applications.
 
-* What I Learned
+What I Learned
 
 - DOM manipulation
 - JavaScript event handling
@@ -50,7 +50,7 @@ job-application-tracker/
 - Responsive web design
 - Input validation
 
-* Author
+Author
 
 BCA Final-Year Student
 
