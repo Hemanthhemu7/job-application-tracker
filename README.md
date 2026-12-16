@@ -50,7 +50,7 @@ job-application-tracker/
 - Responsive web design
 - Input validation
 
-Author
+* Author
 
 BCA Final-Year Student
 
