@@ -154,14 +154,43 @@ button {
     font-weight: bold;
 }
 
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .add-button {
     background: #2563eb;
     color: white;
-    grid-column: 1 / -1;
+    flex: 1;
+    min-width: 160px;
 }
 
 .add-button:hover {
     background: #1d4ed8;
+}
+
+.cancel-button {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.cancel-button:hover {
+    background: #cbd5e1;
+}
+
+.form-message {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    font-weight: bold;
+    color: #166534;
+    min-height: 20px;
+}
+
+.form-message.error {
+    color: #b91c1c;
 }
 
 /* Search and Filter */
