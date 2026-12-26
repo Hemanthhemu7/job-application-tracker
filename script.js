@@ -1,97 +1,153 @@
+"use strict";
 
+const STORAGE_KEY = "jobApplications";
+const ALLOWED_STATUSES = ["Applied", "Interview", "Selected", "Rejected"];
 
+let applications = loadApplications();
+let editingIndex = null;
 
-let applications = [];
-
-try {
-    const savedData = localStorage.getItem("jobApplications");
-    const parsedData = savedData ? JSON.parse(savedData) : [];
-
-    applications = Array.isArray(parsedData) ? parsedData : [];
-} catch (error) {
-    console.error("Unable to load saved applications:", error);
-    applications = [];
-}
-
-/* Get HTML elements */
-
+/* HTML elements */
 const jobForm = document.getElementById("jobForm");
+const formHeading = document.getElementById("formHeading");
 const companyInput = document.getElementById("company");
 const jobTitleInput = document.getElementById("jobTitle");
 const applyDateInput = document.getElementById("applyDate");
 const statusInput = document.getElementById("status");
+const submitButton = document.getElementById("submitButton");
+const cancelEditButton = document.getElementById("cancelEditButton");
+const formMessage = document.getElementById("formMessage");
 const applicationList = document.getElementById("applicationList");
 
 const searchInput = document.getElementById("searchInput");
 const filterStatus = document.getElementById("filterStatus");
 
-/* Save applications */
+/* Storage helpers */
+function normalizeApplication(item) {
+    const rawStatus = String(item.status || "Applied").trim();
+    const matchedStatus = ALLOWED_STATUSES.find(
+        s => s.toLowerCase() === rawStatus.toLowerCase()
+    ) || "Applied";
 
-function saveApplications() {
-    localStorage.setItem(
-        "jobApplications",
-        JSON.stringify(applications)
-    );
+    return {
+        company: String(item.company || "").trim(),
+        jobTitle: String(item.jobTitle || "").trim(),
+        date: String(item.date || "").trim(),
+        status: matchedStatus
+    };
 }
 
-/* Add application */
+function loadApplications() {
+    try {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        const parsedData = savedData ? JSON.parse(savedData) : [];
+        if (!Array.isArray(parsedData)) return [];
+        return parsedData
+            .filter(item => item && typeof item === "object")
+            .map(normalizeApplication);
+    } catch (error) {
+        console.error("Unable to load saved applications:", error);
+        return [];
+    }
+}
 
+function saveApplications() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
+        return true;
+    } catch (error) {
+        console.error("Unable to save applications:", error);
+        showMessage("Could not save data. Check browser storage.", true);
+        return false;
+    }
+}
+
+function showMessage(message, isError = false) {
+    formMessage.textContent = message;
+    formMessage.classList.toggle("error", isError);
+}
+
+function resetForm() {
+    jobForm.reset();
+    editingIndex = null;
+    formHeading.textContent = "Add Job Application";
+    submitButton.textContent = "Add Application";
+    cancelEditButton.hidden = true;
+}
+
+/* Add or update application */
 jobForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    /** @type {JobApplication} */
-    const application = {
-        company: companyInput.value.trim(),
-        jobTitle: jobTitleInput.value.trim(),
-        date: applyDateInput.value,
-        status: statusInput.value
-    };
+    const company = companyInput.value.trim();
+    const jobTitle = jobTitleInput.value.trim();
+    const date = applyDateInput.value.trim();
+    const status = statusInput.value;
 
-    if (
-        !application.company ||
-        !application.jobTitle ||
-        !application.date
-    ) {
-        alert("Please fill in all fields.");
+    if (!company || !jobTitle || !date) {
+        showMessage("Please fill in all fields.", true);
         return;
     }
 
-    applications.push(application);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        showMessage("Please select a valid application date.", true);
+        applyDateInput.focus();
+        return;
+    }
 
-    saveApplications();
+    if (!ALLOWED_STATUSES.includes(status)) {
+        showMessage("Please select a valid application status.", true);
+        return;
+    }
+
+    const application = { company, jobTitle, date, status };
+    const isEditing = editingIndex !== null;
+
+    if (isEditing) {
+        if (!applications[editingIndex]) {
+            resetForm();
+            showMessage("Application record not found.", true);
+            return;
+        }
+        applications[editingIndex] = application;
+    } else {
+        applications.push(application);
+    }
+
+    if (!saveApplications()) {
+        return;
+    }
+
+    resetForm();
     displayApplications();
     updateStatistics();
+    showMessage(
+        isEditing
+            ? "Application updated successfully!"
+            : "Application added successfully!"
+    );
+});
 
-    jobForm.reset();
-
-    alert("Application Added Successfully!");
+cancelEditButton.addEventListener("click", function() {
+    resetForm();
+    showMessage("Editing cancelled.");
 });
 
 /* Display applications */
-
 function displayApplications() {
-    applicationList.innerHTML = "";
+    applicationList.replaceChildren();
 
     const searchText = searchInput.value.toLowerCase().trim();
     const selectedStatus = filterStatus.value;
 
     const filteredApplications = applications
-        .map(function(app, index) {
-            return {
-                app: app,
-                index: index
-            };
-        })
-        .filter(function(item) {
-            const app = item.app;
-
+        .map((app, index) => ({ app, index }))
+        .filter(({ app }) => {
             const matchesSearch =
                 app.company.toLowerCase().includes(searchText) ||
                 app.jobTitle.toLowerCase().includes(searchText);
 
             const matchesStatus =
-                selectedStatus === "All" ||
-                app.status === selectedStatus;
+                selectedStatus === "All" || app.status === selectedStatus;
 
             return matchesSearch && matchesStatus;
         });
@@ -99,26 +155,18 @@ function displayApplications() {
     if (filteredApplications.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-
         cell.colSpan = 5;
         cell.className = "empty-message";
-
-        if (applications.length === 0) {
-            cell.textContent = "No applications yet.";
-        } else {
-            cell.textContent = "No matching applications found.";
-        }
-
+        cell.textContent =
+            applications.length === 0
+                ? "No applications yet."
+                : "No matching applications found.";
         row.appendChild(cell);
         applicationList.appendChild(row);
-
         return;
     }
 
-    filteredApplications.forEach(function(item) {
-        const app = item.app;
-        const index = item.index;
-
+    filteredApplications.forEach(({ app, index }) => {
         const row = document.createElement("tr");
 
         const companyCell = document.createElement("td");
@@ -131,192 +179,89 @@ function displayApplications() {
         titleCell.textContent = app.jobTitle;
         dateCell.textContent = app.date;
 
-        /* Create status badge */
-
         const statusBadge = document.createElement("span");
-
         statusBadge.textContent = app.status;
-        statusBadge.className =
-            "status-badge " + app.status.toLowerCase();
-
+        statusBadge.className = "status-badge " + app.status.toLowerCase();
         statusCell.appendChild(statusBadge);
 
-        /* Edit button */
-
         const editButton = document.createElement("button");
-
         editButton.textContent = "Edit";
         editButton.type = "button";
-
-        editButton.addEventListener("click", function() {
-            editApplication(index);
-        });
-
-        /* Delete button */
+        editButton.addEventListener("click", () => startEdit(index));
 
         const deleteButton = document.createElement("button");
-
         deleteButton.textContent = "Delete";
         deleteButton.type = "button";
+        deleteButton.addEventListener("click", () => deleteApplication(index));
 
-        deleteButton.addEventListener("click", function() {
-            deleteApplication(index);
-        });
-
-        /* Add buttons to table */
-
-        actionCell.appendChild(editButton);
-        actionCell.appendChild(deleteButton);
-
-        row.appendChild(companyCell);
-        row.appendChild(titleCell);
-        row.appendChild(dateCell);
-        row.appendChild(statusCell);
-        row.appendChild(actionCell);
-
+        actionCell.append(editButton, deleteButton);
+        row.append(companyCell, titleCell, dateCell, statusCell, actionCell);
         applicationList.appendChild(row);
     });
 }
 
-/* Edit application */
-
-/**
- * @param {number} index
- */
-function editApplication(index) {
+/* Edit application using the main form */
+function startEdit(index) {
     const app = applications[index];
+    if (!app) return;
 
-    if (!app) {
-        return;
-    }
+    editingIndex = index;
+    companyInput.value = app.company;
+    jobTitleInput.value = app.jobTitle;
+    applyDateInput.value = app.date;
+    statusInput.value = app.status;
 
-    const newCompany = prompt(
-        "Enter company name:",
-        app.company
-    );
+    formHeading.textContent = "Edit Job Application";
+    submitButton.textContent = "Update Application";
+    cancelEditButton.hidden = false;
 
-    if (newCompany === null) {
-        return;
-    }
-
-    const newTitle = prompt(
-        "Enter job title:",
-        app.jobTitle
-    );
-
-    if (newTitle === null) {
-        return;
-    }
-
-    const newDate = prompt(
-        "Enter application date (YYYY-MM-DD):",
-        app.date
-    );
-
-    if (newDate === null) {
-        return;
-    }
-
-    const newStatus = prompt(
-        "Enter status: Applied, Interview, Selected, Rejected",
-        app.status
-    );
-
-    if (newStatus === null) {
-        return;
-    }
-
-    const allowedStatuses = [
-        "Applied",
-        "Interview",
-        "Selected",
-        "Rejected"
-    ];
-
-    if (
-        newCompany.trim() === "" ||
-        newTitle.trim() === "" ||
-        newDate.trim() === "" ||
-        !allowedStatuses.includes(newStatus.trim())
-    ) {
-        alert("Invalid details. Please try again.");
-        return;
-    }
-
-    app.company = newCompany.trim();
-    app.jobTitle = newTitle.trim();
-    app.date = newDate.trim();
-    app.status = newStatus.trim();
-
-    saveApplications();
-    displayApplications();
-    updateStatistics();
-
-    alert("Application Updated Successfully!");
+    showMessage(`Editing application for ${app.company}.`);
+    companyInput.focus();
+    jobForm.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 /* Delete application */
-
-/**
- * @param {number} index
- */
 function deleteApplication(index) {
-    if (!applications[index]) {
+    const app = applications[index];
+    if (!app) return;
+
+    if (!confirm(`Delete the application for ${app.company}?`)) {
         return;
     }
 
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this application?"
-    );
+    applications.splice(index, 1);
 
-    if (confirmDelete) {
-        applications.splice(index, 1);
-
-        saveApplications();
-        displayApplications();
-        updateStatistics();
-
-        alert("Application Deleted Successfully!");
+    if (editingIndex === index) {
+        resetForm();
+    } else if (editingIndex !== null && index < editingIndex) {
+        editingIndex -= 1;
     }
+
+    if (!saveApplications()) return;
+
+    displayApplications();
+    updateStatistics();
+    showMessage("Application deleted successfully!");
 }
 
 /* Update dashboard statistics */
-
 function updateStatistics() {
-    document.getElementById("totalCount").textContent =
-        applications.length;
-
-    document.getElementById("interviewCount").textContent =
-        applications.filter(function(app) {
-            return app.status === "Interview";
-        }).length;
-
-    document.getElementById("selectedCount").textContent =
-        applications.filter(function(app) {
-            return app.status === "Selected";
-        }).length;
-
-    document.getElementById("rejectedCount").textContent =
-        applications.filter(function(app) {
-            return app.status === "Rejected";
-        }).length;
+    document.getElementById("totalCount").textContent = String(applications.length);
+    document.getElementById("interviewCount").textContent = String(
+        applications.filter(app => app.status === "Interview").length
+    );
+    document.getElementById("selectedCount").textContent = String(
+        applications.filter(app => app.status === "Selected").length
+    );
+    document.getElementById("rejectedCount").textContent = String(
+        applications.filter(app => app.status === "Rejected").length
+    );
 }
 
-/* Search applications */
-
-searchInput.addEventListener("input", function() {
-    displayApplications();
-});
-
-/* Filter applications */
-
-filterStatus.addEventListener("change", function() {
-    displayApplications();
-});
+/* Search & filter */
+searchInput.addEventListener("input", displayApplications);
+filterStatus.addEventListener("change", displayApplications);
 
 /* Initial display */
-
 displayApplications();
 updateStatistics();
-
-console.log("Job Application Tracker is running successfully!");
