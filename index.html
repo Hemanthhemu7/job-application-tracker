@@ -56,7 +56,7 @@
         <!-- Add Application Form -->
         <section class="form-section">
 
-            <h2>Add Job Application</h2>
+            <h2 id="formHeading">Add Job Application</h2>
 
             <form id="jobForm">
 
@@ -99,9 +99,16 @@
                     </select>
                 </div>
 
-                <button type="submit" class="add-button">
-                    Add Application
-                </button>
+                <div class="form-actions">
+                    <button type="submit" class="add-button" id="submitButton">
+                        Add Application
+                    </button>
+                    <button type="button" class="cancel-button" id="cancelEditButton" hidden>
+                        Cancel Edit
+                    </button>
+                </div>
+
+                <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
 
             </form>
 
