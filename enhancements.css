@@ -1,0 +1,41 @@
+/* Job Application Tracker v2.0 — Funnel Analytics & Follow-Up Email Generator */
+.jt-v2-panel {
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.jt-v2-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.jt-v2-stat {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
+}
+.jt-v2-stat small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+.jt-v2-stat strong { font-size: 22px; font-weight: 800; color: #0f172a; }
+.jt-v2-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jt-v2-btn {
+  border: 1px solid #0f172a;
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.jt-v2-btn.secondary { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+html.jt-dark body { background: #0b1120 !important; color: #e2e8f0 !important; }
+html.jt-dark .jt-v2-stat { background: #111827 !important; border-color: #1f2937 !important; }
+html.jt-dark .jt-v2-stat strong { color: #f8fafc !important; }
